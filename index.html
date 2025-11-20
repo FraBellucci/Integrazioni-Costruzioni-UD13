@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UD13 - Gestione Rischio Biologico: Scenario Operativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #059669;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #1e293b;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .scenario-box {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-left: 5px solid #059669;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+        }
+
+        .scenario-box h2 {
+            color: #065f46;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scenario-details {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+
+        .scenario-details strong {
+            color: #065f46;
+        }
+
+        .warning-box {
+            background: #fef2f2;
+            border-left: 5px solid #dc2626;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .warning-box h3 {
+            color: #991b1b;
+            margin-bottom: 10px;
+        }
+
+        .warning-box ul {
+            margin-left: 20px;
+            color: #7f1d1d;
+        }
+
+        .progress-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .step-indicator {
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .step-indicator.completed {
+            background: #10b981;
+            color: white;
+        }
+
+        .step-indicator.active {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .step-indicator.pending {
+            background: #e5e7eb;
+            color: #9ca3af;
+        }
+
+        .step-container {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .step-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-box {
+            background: #f8fafc;
+            border: 2px solid #cbd5e0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .question-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .option-card:hover {
+            border-color: #059669;
+            box-shadow: 0 5px 15px rgba(5, 150, 105, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .option-card.selected {
+            border-color: #059669;
+            background: #ecfdf5;
+        }
+
+        .option-card.correct {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .option-card.incorrect {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        .option-radio {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            cursor: pointer;
+            margin-top: 2px;
+        }
+
+        .option-content {
+            flex: 1;
+        }
+
+        .option-label {
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .option-description {
+            color: #64748b;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .option-feedback {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .option-feedback.show {
+            display: block;
+        }
+
+        .option-feedback.correct {
+            background: #f0fdf4;
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+
+        .option-feedback.incorrect {
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(5, 150, 105, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .final-report {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 12px;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .final-report.show {
+            display: block;
+        }
+
+        .final-report.excellent {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border: 3px solid #10b981;
+        }
+
+        .final-report.good {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 3px solid #f59e0b;
+        }
+
+        .final-report.poor {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 3px solid #ef4444;
+        }
+
+        .report-title {
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .report-score {
+            font-size: 3em;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .report-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #cbd5e0;
+        }
+
+        .summary-item.correct {
+            background: #f0fdf4;
+            border-left-color: #10b981;
+        }
+
+        .summary-item.incorrect {
+            background: #fef2f2;
+            border-left-color: #ef4444;
+        }
+
+        .summary-item strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        .reference {
+            font-size: 0.85em;
+            color: #64748b;
+            font-style: italic;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .progress-indicator {
+                gap: 10px;
+            }
+
+            .step-indicator {
+                padding: 8px 15px;
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🦠 UD13 - Gestione Rischio Biologico</h1>
+            <p style="color: #64748b; margin-top: 10px;">Scenario operativo: intervento in rete fognaria</p>
+        </header>
+
+        <div class="scenario-box">
+            <h2>🚧 Scenario di Cantiere</h2>
+            <div class="scenario-details">
+                <p>Sei il <strong>datore di lavoro</strong> di un'impresa edile. Ti viene commissionato un intervento di <strong>manutenzione straordinaria su un pozzetto fognario</strong> in un cantiere urbano.</p>
+                
+                <p style="margin-top: 15px;"><strong>Caratteristiche dell'intervento:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Profondità pozzetto: <strong>4 metri</strong></li>
+                    <li>Presenza di <strong>acque reflue stagnanti</strong></li>
+                    <li>Accesso tramite <strong>botola Ø 80 cm</strong></li>
+                    <li>Ventilazione naturale: <strong>assente</strong></li>
+                    <li>Durata stimata lavori: <strong>6 ore</strong></li>
+                    <li>Squadra: <strong>2 operatori + 1 assistente esterno</strong></li>
+                </ul>
+
+                <div class="warning-box" style="margin-top: 20px;">
+                    <h3>⚠️ ATTENZIONE - Caso Reale</h3>
+                    <p>Il <strong>6 maggio 2024 a Casteldaccia (PA)</strong>, durante manutenzione su impianto fognario, <strong>5 operai sono deceduti</strong> per inalazione di esalazioni tossiche in ambiente confinato.</p>
+                    <p style="margin-top: 8px;"><strong>Cause:</strong> atmosfere pericolose non controllate, carenza di ventilazione, assenza di monitoraggio gas.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-indicator" id="progressIndicator">
+            <!-- Indicatori step generati dinamicamente -->
+        </div>
+
+        <div id="stepsContainer">
+            <!-- Steps generati dinamicamente -->
+        </div>
+
+        <div class="final-report" id="finalReport">
+            <!-- Report finale generato dinamicamente -->
+        </div>
+    </div>
+
+    <script>
+        const steps = [
+            {
+                id: 1,
+                title: 'STEP 1: Classificazione del Rischio',
+                question: 'Prima di pianificare l\'intervento, devi classificare correttamente il rischio biologico. Quale livello di rischio presenta questo intervento?',
+                options: [
+                    {
+                        id: 'a',
+                        label: 'Rischio Biologico BASSO (Gruppo 1)',
+                        description: 'Batteri ambientali comuni, rischio improbabile per l\'uomo',
+                        correct: false,
+                        feedback: '❌ ERRATO. Le acque reflue contengono batteri fecali, virus enterici e parassiti che rientrano nei gruppi 2-3, non nel gruppo 1. Sottovalutare il rischio biologico può portare a infezioni gravi (leptospirosi, epatite A).',
+                        reference: 'D.Lgs. 81/2008 Titolo X - Allegato XLVI'
+                    },
+                    {
+                        id: 'b',
+                        label: 'Rischio Biologico MODERATO (Gruppo 2)',
+                        description: 'Agenti che possono causare malattia ma con trattamento efficace (Leptospira, Salmonella)',
+                        correct: true,
+                        feedback: '✅ CORRETTO. Le reti fognarie presentano prevalentemente agenti biologici di Gruppo 2 (Leptospira, batteri fecali, Salmonella). È necessaria sorveglianza sanitaria e vaccinazione antitetanica + epatite A/B.',
+                        reference: 'D.Lgs. 81/2008 art. 268-269'
+                    },
+                    {
+                        id: 'c',
+                        label: 'Rischio Chimico da Gas Tossici',
+                        description: 'Il rischio principale è da H₂S e CH₄, non biologico',
+                        correct: false,
+                        feedback: '❌ PARZIALMENTE ERRATO. È vero che esiste rischio chimico (H₂S, CH₄, CO₂), ma il rischio biologico da batteri e virus è CONCORRENTE e altrettanto grave. Serve valutazione integrata di entrambi i rischi.',
+                        reference: 'DPR 177/2011 art. 3'
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: 'STEP 2: Spazio Confinato',
+                question: 'Il pozzetto fognario è uno spazio confinato ai sensi del DPR 177/2011. Quale procedura OBBLIGATORIA devi adottare PRIMA dell\'ingresso?',
+                options: [
+                    {
+                        id: 'a',
+                        label: 'Ingresso immediato con DPI respiratori',
+                        description: 'Gli operatori entrano dotati di maschere FFP3 e tute impermeabili',
+                        correct: false,
+                        feedback: '❌ GRAVISSIMO ERRORE. Questa procedura ha causato i 5 morti di Casteldaccia. PRIMA dell\'ingresso è OBBLIGATORIO: misurare atmosfera (O₂, H₂S, CH₄), ventilare forzatamente, predisporre sistema di recupero. L\'ingresso senza queste verifiche è VIETATO.',
+                        reference: 'DPR 177/2011 art. 3 - Caso Casteldaccia 06/05/2024'
+                    },
+                    {
+                        id: 'b',
+                        label: 'Permesso di Lavoro + Misurazione Atmosfera + Ventilazione Forzata',
+                        description: 'Verifica O₂ > 19,5%, assenza gas tossici, ventilazione continua, presidio esterno con sistema di recupero',
+                        correct: true,
+                        feedback: '✅ CORRETTO. Procedura obbligatoria DPR 177/2011: emettere permesso scritto, misurare atmosfera con rilevatore multi-gas (O₂, H₂S, CH₄, LEL), ventilare forzatamente per almeno 30 minuti, mantenere assistente esterno con imbracatura di recupero, ripetere misurazioni ogni 15 minuti.',
+                        reference: 'DPR 177/2011 art. 3 comma 3'
+                    },
+                    {
+                        id: 'c',
+                        label: 'Ingresso rapido "un operatore alla volta"',
+                        description: 'Per ridurre il rischio, si fa entrare solo un operatore mentre l\'altro sorveglia dall\'esterno',
+                        correct: false,
+                        feedback: '❌ ERRATO. La sequenza "un operatore alla volta" NON elimina il rischio atmosferico. Senza misurazione preventiva e ventilazione, anche il primo operatore può perdere conoscenza in pochi secondi (H₂S > 300 ppm = morte immediata). Serve SEMPRE monitoraggio strumentale.',
+                        reference: 'DPR 177/2011 - Linee guida INAIL 2024'
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: 'STEP 3: Dispositivi di Protezione Individuale',
+                question: 'Quali DPI sono OBBLIGATORI per questo intervento in rete fognaria?',
+                options: [
+                    {
+                        id: 'a',
+                        label: 'Tuta monouso tipo 5/6 + Guanti nitrile + Stivali gomma + Maschera FFP3',
+                        description: 'Protezione da contatto con liquidi biologici e polveri',
+                        correct: false,
+                        feedback: '❌ INSUFFICIENTE. La maschera FFP3 protegge solo da polveri e particelle solide, NON da gas tossici (H₂S, CH₄). In ambiente confinato con possibile presenza di gas serve respiratore con filtro ABEK o autorespiratore.',
+                        reference: 'DPR 177/2011 art. 3 - EN 149'
+                    },
+                    {
+                        id: 'b',
+                        label: 'Tuta impermeabile + Guanti lunghi + Stivali + Respiratore ABEK2P3 o Autorespiratore',
+                        description: 'Protezione completa da contatto biologico + protezione vie respiratorie da gas e particelle',
+                        correct: true,
+                        feedback: '✅ CORRETTO. DPI obbligatori Titolo X: tuta impermeabile tipo 4, guanti nitrile lunghi, stivali gomma, respiratore con filtro combinato ABEK2P3 (protegge da gas organici, inorganici, acidi e particelle) o autorespiratore in caso di O₂ < 19,5%. Imbracatura EN 361 con sistema di recupero.',
+                        reference: 'D.Lgs. 81/2008 art. 268 + DPR 177/2011'
+                    },
+                    {
+                        id: 'c',
+                        label: 'Elmetto + Guanti + Scarpe S3 + Occhiali',
+                        description: 'DPI standard per cantiere edile',
+                        correct: false,
+                        feedback: '❌ GRAVISSIMO ERRORE. Questi sono DPI generici da cantiere, NON proteggono dal rischio biologico né dal rischio gas tossici. Mancano: tuta impermeabile, protezione respiratoria specifica, stivali impermeabili. Questo errore espone a infezioni e intossicazioni acute.',
+                        reference: 'D.Lgs. 81/2008 art. 75-77'
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: 'STEP 4: Sorveglianza Sanitaria',
+                question: 'Quali controlli sanitari e vaccinazioni sono OBBLIGATORI per gli operatori esposti a rischio biologico da acque reflue?',
+                options: [
+                    {
+                        id: 'a',
+                        label: 'Nessuna sorveglianza se l\'esposizione è occasionale',
+                        description: 'La sorveglianza sanitaria non è obbligatoria per interventi brevi',
+                        correct: false,
+                        feedback: '❌ ERRATO. La sorveglianza sanitaria è SEMPRE obbligatoria quando c\'è esposizione ad agenti biologici di gruppo 2 o superiore, anche per esposizioni occasionali. Il medico competente deve valutare idoneità e proporre vaccinazioni.',
+                        reference: 'D.Lgs. 81/2008 art. 279'
+                    },
+                    {
+                        id: 'b',
+                        label: 'Vaccinazione Antitetanica + Epatite A/B + Visita preventiva MC',
+                        description: 'Vaccinazioni consigliate per acque reflue + sorveglianza sanitaria annuale',
+                        correct: true,
+                        feedback: '✅ CORRETTO. Obblighi art. 279: vaccinazione antitetanica (obbligatoria per legge), epatite A e B (fortemente raccomandate INAIL per acque reflue), visita preventiva + periodica annuale con medico competente, registrazione nel registro esposti ex art. 280.',
+                        reference: 'D.Lgs. 81/2008 art. 279 + Linee guida INAIL 2024'
+                    },
+                    {
+                        id: 'c',
+                        label: 'Solo controllo dermatologico annuale',
+                        description: 'Verifica della cute per eventuali infezioni da contatto',
+                        correct: false,
+                        feedback: '❌ INSUFFICIENTE. Il controllo dermatologico è utile ma NON sufficiente. Serve protocollo completo: anamnesi, visita generale, esami ematochimici, valutazione immunologica, vaccinazioni. Il rischio biologico non è solo cutaneo ma anche respiratorio e gastro-intestinale.',
+                        reference: 'D.Lgs. 81/2008 art. 279'
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: 'STEP 5: Gestione Post-Intervento',
+                question: 'Terminato l\'intervento, come devono essere gestiti i DPI contaminati e i rifiuti biologici?',
+                options: [
+                    {
+                        id: 'a',
+                        label: 'Lavaggio DPI con acqua e sapone + riutilizzo',
+                        description: 'I DPI vengono puliti e riutilizzati per interventi successivi',
+                        correct: false,
+                        feedback: '❌ ERRATO. I DPI monouso (tute tipo 5/6) NON possono essere riutilizzati dopo contatto con materiale biologico. Anche i DPI riutilizzabili (stivali, maschere) devono essere disinfettati con ipoclorito 0,1% o perossido, non solo lavati. Il semplice lavaggio non elimina batteri e virus.',
+                        reference: 'Linee guida INAIL 2024 - Disinfezione DPI'
+                    },
+                    {
+                        id: 'b',
+                        label: 'Smaltimento normale (cassonetto urbano)',
+                        description: 'I DPI usati vengono gettati nei normali rifiuti edili',
+                        correct: false,
+                        feedback: '❌ GRAVISSIMO ERRORE. I DPI contaminati da materiale biologico sono RIFIUTI SPECIALI PERICOLOSI (codice CER 18.01.03*). Devono essere raccolti in sacchi gialli/rossi a chiusura ermetica, etichettati "rifiuto biologico", stoccati separatamente e smaltiti da ditta autorizzata con FIR.',
+                        reference: 'D.Lgs. 152/2006 - Allegato D'
+                    },
+                    {
+                        id: 'c',
+                        label: 'Sacco giallo chiuso + Smaltimento ditta autorizzata + Disinfezione area',
+                        description: 'Raccolta in contenitori per rifiuti biologici, FIR, disinfezione attrezzature con ipoclorito 0,1%',
+                        correct: true,
+                        feedback: '✅ CORRETTO. Procedura obbligatoria: DPI monouso in sacchi gialli/rossi chiusi ermeticamente, etichetta "rifiuto biologico infetto" con data, smaltimento tramite ditta iscritta Albo Gestori cat. 5, FIR per tracciabilità, disinfezione attrezzature riutilizzabili con cloro 1000 ppm, lavaggio mani e doccia obbligatoria per operatori.',
+                        reference: 'D.Lgs. 81/2008 art. 273 + D.Lgs. 152/2006'
+                    }
+                ]
+            }
+        ];
+
+        let currentStep = 0;
+        let userAnswers = [];
+        let stepAnswered = false;
+
+        function initScenario() {
+            renderProgressIndicator();
+            renderStep(currentStep);
+        }
+
+        function renderProgressIndicator() {
+            const container = document.getElementById('progressIndicator');
+            container.innerHTML = steps.map((step, idx) => {
+                let className = 'step-indicator ';
+                if (idx < currentStep) className += 'completed';
+                else if (idx === currentStep) className += 'active';
+                else className += 'pending';
+                
+                return `<div class="${className}">Step ${step.id}</div>`;
+            }).join('');
+        }
+
+        function renderStep(index) {
+            const step = steps[index];
+            const container = document.getElementById('stepsContainer');
+            
+            container.innerHTML = `
+                <div class="step-container active">
+                    <div class="question-box">
+                        <div class="question-title">${step.title}</div>
+                        <p style="color: #475569; margin-bottom: 25px; line-height: 1.6;">${step.question}</p>
+                        
+                        <div class="options-grid">
+                            ${step.options.map(option => `
+                                <div class="option-card" id="option-${option.id}" onclick="selectOption('${option.id}')">
+                                    <input type="radio" name="step${step.id}" class="option-radio" id="radio-${option.id}">
+                                    <div class="option-content">
+                                        <div class="option-label">${option.label}</div>
+                                        <div class="option-description">${option.description}</div>
+                                        <div class="option-feedback" id="feedback-${option.id}">
+                                            ${option.feedback}
+                                            <div class="reference" style="margin-top: 10px;">📖 ${option.reference}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="navigation-buttons">
+                        ${index > 0 ? '<button class="btn btn-secondary" onclick="previousStep()">← Indietro</button>' : ''}
+                        <button class="btn btn-primary" id="nextBtn" onclick="nextStep()" disabled>
+                            ${index < steps.length - 1 ? 'Avanti →' : '✓ Completa Valutazione'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            stepAnswered = false;
+        }
+
+        function selectOption(optionId) {
+            if (stepAnswered) return;
+            
+            const step = steps[currentStep];
+            const selectedOption = step.options.find(opt => opt.id === optionId);
+            
+            // Registra risposta
+            userAnswers[currentStep] = {
+                stepId: step.id,
+                selectedId: optionId,
+                correct: selectedOption.correct
+            };
+            
+            // Aggiorna UI
+            step.options.forEach(option => {
+                const card = document.getElementById(`option-${option.id}`);
+                const radio = document.getElementById(`radio-${option.id}`);
+                const feedback = document.getElementById(`feedback-${option.id}`);
+                
+                card.classList.remove('selected');
+                radio.checked = false;
+                
+                if (option.id === optionId) {
+                    card.classList.add('selected');
+                    if (option.correct) {
+                        card.classList.add('correct');
+                        feedback.classList.add('show', 'correct');
+                    } else {
+                        card.classList.add('incorrect');
+                        feedback.classList.add('show', 'incorrect');
+                    }
+                    radio.checked = true;
+                }
+            });
+            
+            stepAnswered = true;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextStep() {
+            if (!stepAnswered) return;
+            
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                renderProgressIndicator();
+                renderStep(currentStep);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showFinalReport();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderProgressIndicator();
+                renderStep(currentStep);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function showFinalReport() {
+            const correctAnswers = userAnswers.filter(a => a.correct).length;
+            const totalQuestions = steps.length;
+            const percentage = (correctAnswers / totalQuestions) * 100;
+            
+            let reportClass = 'poor';
+            let title = '⚠️ CANTIERE NON SICURO';
+            let message = 'Le tue scelte presentano criticità gravi che espongono gli operatori a rischi biologici e ambientali. È necessario rivedere le procedure.';
+            
+            if (percentage === 100) {
+                reportClass = 'excellent';
+                title = '✅ GESTIONE ECCELLENTE';
+                message = 'Hai dimostrato una conoscenza completa della gestione del rischio biologico. Tutte le procedure adottate rispettano il D.Lgs. 81/2008 e il DPR 177/2011.';
+            } else if (percentage >= 60) {
+                reportClass = 'good';
+                title = '⚠️ GESTIONE PARZIALE';
+                message = 'Hai identificato le misure principali ma alcune scelte presentano lacune che possono compromettere la sicurezza. Rivedi i punti critici.';
+            }
+            
+            const report = document.getElementById('finalReport');
+            report.className = `final-report ${reportClass} show`;
+            
+            let html = `
+                <div class="report-title">${title}</div>
+                <div class="report-score">${correctAnswers}/${totalQuestions} risposte corrette</div>
+                <p style="text-align: center; font-size: 1.1em; color: #1e293b; margin-bottom: 30px;">${message}</p>
+                
+                <div class="report-summary">
+                    <h3 style="margin-bottom: 20px; color: #065f46;">📋 Riepilogo Decisioni:</h3>
+            `;
+            
+            userAnswers.forEach((answer, idx) => {
+                const step = steps[idx];
+                const selectedOption = step.options.find(opt => opt.id === answer.selectedId);
+                
+                html += `
+                    <div class="summary-item ${answer.correct ? 'correct' : 'incorrect'}">
+                        <strong>${step.title}</strong>
+                        Hai scelto: ${selectedOption.label}
+                        <div style="margin-top: 10px; color: #475569;">
+                            ${selectedOption.feedback}
+                        </div>
+                        <div class="reference">📖 ${selectedOption.reference}</div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            
+            report.innerHTML = html;
+            
+            document.getElementById('stepsContainer').style.display = 'none';
+            report.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Inizializza
+        initScenario();
+    </script>
+</body>
+</html>
